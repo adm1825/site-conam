@@ -82,5 +82,26 @@
   var nav = (navigator.language || 'pt').slice(0, 2).toLowerCase();
   aplicar(guardado || (T[nav] ? nav : 'pt'));
 </script>
+<script>
+  // Conta a visita e os cliques nos botões (sem cookie, sem IP, sem nome): só os códigos que vieram no link e se é a primeira vez deste aparelho.
+  (function () {
+    var URL_CONTADOR = 'https://us-central1-helper-13913.cloudfunctions.net/registrarVisitaLink';
+    var q = new URLSearchParams(location.search);
+    var base = { fonte: q.get('utm_source') || 'direto', campanha: q.get('utm_campaign') || '', grupo: q.get('utm_content') || '', midia: q.get('utm_term') || '' };
+    function enviar(extra) {
+      try {
+        var corpo = JSON.stringify(Object.assign({}, base, extra));
+        if (!(navigator.sendBeacon && navigator.sendBeacon(URL_CONTADOR, new Blob([corpo], { type: 'text/plain' })))) {
+          fetch(URL_CONTADOR, { method: 'POST', body: corpo, keepalive: true, mode: 'no-cors' });
+        }
+      } catch (e) {}
+    }
+    var novo = true; try { novo = !localStorage.getItem('helper_visto'); localStorage.setItem('helper_visto', '1'); } catch (e) {}
+    enviar({ tipo: 'visita', novo: novo });
+    document.querySelectorAll('.botao').forEach(function (b) {
+      b.addEventListener('click', function () { enviar({ tipo: 'clique', alvo: b.getAttribute('data-t') }); });
+    });
+  })();
+</script>
 </body>
 </html>
