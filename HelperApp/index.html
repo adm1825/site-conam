@@ -95,6 +95,16 @@
         }
       } catch (e) {}
     }
+    // Link de loja da postagem (?ir=ios|android): conta o clique com os códigos e segue direto para a loja, sem contar visita à página.
+    var ir = q.get('ir');
+    var loja = { ios: document.querySelector('[data-t="helperIos"]'), android: document.querySelector('[data-t="helperAndroid"]') }[ir];
+    if (loja) {
+      enviar({ tipo: 'clique', alvo: ir === 'ios' ? 'linkIos' : 'linkAndroid' });
+      var utm = new URLSearchParams(location.search);
+      utm.delete('ir');
+      location.replace(loja.href + (ir === 'android' && utm.toString() ? '&referrer=' + encodeURIComponent(utm.toString()) : ''));
+      return;
+    }
     var novo = true; try { novo = !localStorage.getItem('helper_visto'); localStorage.setItem('helper_visto', '1'); } catch (e) {}
     enviar({ tipo: 'visita', novo: novo });
     document.querySelectorAll('.botao').forEach(function (b) {
